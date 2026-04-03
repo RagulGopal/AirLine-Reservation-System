@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View your booking history with SkyGold Airlines. Track active and cancelled reservations.">
+    <title>My Bookings — SkyGold Airlines</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/table.css">
+    <link rel="stylesheet" href="../css/flight-transition.css">
+    <link rel="stylesheet" href="../css/sky-background.css">
+</head>
+<body>
+    <nav class="navbar"><a href="index.html" class="nav-brand"><div class="nav-brand-icon">✈</div><div class="nav-brand-name">Sky<span>Gold</span></div></a><button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button><ul class="nav-links" id="nav-links"><li><a href="index.html">Home</a></li><li><a href="flights.html">Flights</a></li><li><a href="booking.html">Book</a></li><li><a href="my-bookings.html">My Bookings</a></li><li><a href="revenue.html">Admin</a></li><li><a href="concurrent-test.html">Concurrency</a></li></ul></nav>
+
+    <div class="container page-content">
+        <h1 class="section-title">My Bookings</h1>
+        <p class="section-subtitle">Enter your Passenger ID to view your booking history</p>
+
+        <div id="my-bookings-alerts"></div>
+
+        <!-- Lookup Form -->
+        <div class="glass-card" style="margin-bottom:2rem">
+            <form id="lookup-form" class="search-bar">
+                <input type="text" class="form-input" id="lookup-passenger-id" placeholder="Enter Passenger ID (e.g. PX1234567890)">
+                <button type="submit" class="btn btn-primary">Fetch Bookings</button>
+            </form>
+        </div>
+
+        <!-- Passenger Info Card -->
+        <div class="glass-card hidden" id="passenger-info-card" style="margin-bottom:2rem"></div>
+
+        <!-- Bookings Table -->
+        <div class="hidden" id="my-bookings-table-wrapper">
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr>
+                        <th>Booking ID</th><th>Flight</th><th>Seat</th><th>Status</th><th>Date</th><th>Price</th><th>Action</th>
+                    </tr></thead>
+                    <tbody id="my-bookings-table-body"></tbody>
+                </table>
+            </div>
+            <div class="table-footer hidden" id="my-bookings-summary"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="my-bookings-empty">
+            <div class="empty-state-icon">📋</div>
+            <h3>No bookings found</h3>
+            <p>This passenger has no booking history.</p>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container"><div class="footer-content"><div class="footer-brand">✈ SkyGold Airlines</div><div class="footer-copy">&copy; 2026 SkyGold Airlines</div></div></div></footer>
+    <script src="../js/api.js"></script>
+    <script src="../js/my-bookings.js"></script>
+    <script src="../js/flight-transition.js"></script>
+    <script src="../js/sky-background.js"></script>
+</body>
+</html>

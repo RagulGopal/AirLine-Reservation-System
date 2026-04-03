@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse and search available flights across India. Filter by route, availability, and price.">
+    <title>Flights — SkyGold Airlines</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/table.css">
+    <link rel="stylesheet" href="../css/flight-transition.css">
+    <link rel="stylesheet" href="../css/sky-background.css">
+</head>
+<body>
+    <nav class="navbar"><a href="index.html" class="nav-brand"><div class="nav-brand-icon">✈</div><div class="nav-brand-name">Sky<span>Gold</span></div></a><button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button><ul class="nav-links" id="nav-links"><li><a href="index.html">Home</a></li><li><a href="flights.html">Flights</a></li><li><a href="booking.html">Book</a></li><li><a href="my-bookings.html">My Bookings</a></li><li><a href="revenue.html">Admin</a></li><li><a href="concurrent-test.html">Concurrency</a></li></ul></nav>
+
+    <div class="container page-content">
+        <h1 class="section-title">Available Flights</h1>
+        <p class="section-subtitle">Search, filter, and book your next journey</p>
+
+        <!-- Search Bar -->
+        <form class="search-bar" id="search-form">
+            <select class="form-select" id="search-source" required>
+                <option value="">From</option>
+                <option>Delhi</option><option>Mumbai</option><option>Bangalore</option><option>Chennai</option><option>Kolkata</option>
+            </select>
+            <select class="form-select" id="search-destination" required>
+                <option value="">To</option>
+                <option>Delhi</option><option>Mumbai</option><option>Bangalore</option><option>Chennai</option><option>Kolkata</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+
+        <!-- Filter Toolbar -->
+        <div class="filter-toolbar">
+            <button class="filter-btn active" id="filter-all">All Flights</button>
+            <button class="filter-btn" id="filter-available">Available Only</button>
+            <button class="filter-btn" id="filter-price-asc">Sort by Price ↑</button>
+            <button class="filter-btn" id="filter-price-desc">Sort by Price ↓</button>
+        </div>
+
+        <!-- Results Table -->
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr>
+                    <th>Flight ID</th><th>Flight No.</th><th>Route</th><th>Departure</th><th>Arrival</th><th>Duration</th><th>Price</th><th>Seats Left</th><th>Action</th>
+                </tr></thead>
+                <tbody id="flights-table-body"></tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="flights-empty">
+            <div class="empty-state-icon">🛫</div>
+            <h3>No flights found</h3>
+            <p>Try adjusting your search or filters.</p>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container"><div class="footer-content"><div class="footer-brand">✈ SkyGold Airlines</div><div class="footer-copy">&copy; 2026 SkyGold Airlines</div></div></div></footer>
+    <script src="../js/api.js"></script>
+    <script src="../js/flights.js"></script>
+    <script src="../js/flight-transition.js"></script>
+    <script src="../js/sky-background.js"></script>
+</body>
+</html>

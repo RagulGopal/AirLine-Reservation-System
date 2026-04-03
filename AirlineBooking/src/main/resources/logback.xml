@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- DAO layer: DEBUG level -->
+    <logger name="dao" level="DEBUG" />
+
+    <!-- Service layer: INFO level -->
+    <logger name="service" level="INFO" />
+
+    <!-- Servlet layer: INFO level -->
+    <logger name="servlet" level="INFO" />
+
+    <!-- Thread layer: INFO level -->
+    <logger name="thread" level="INFO" />
+
+    <!-- Util layer: INFO level -->
+    <logger name="util" level="INFO" />
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT" />
+    </root>
+</configuration>

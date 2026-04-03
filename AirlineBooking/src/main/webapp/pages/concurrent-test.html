@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simulate concurrent booking attempts to test thread-safe seat allocation.">
+    <title>Concurrency Test — SkyGold Airlines</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/flight-transition.css">
+    <link rel="stylesheet" href="../css/sky-background.css">
+</head>
+<body>
+    <nav class="navbar"><a href="index.html" class="nav-brand"><div class="nav-brand-icon">✈</div><div class="nav-brand-name">Sky<span>Gold</span></div></a><button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button><ul class="nav-links" id="nav-links"><li><a href="index.html">Home</a></li><li><a href="flights.html">Flights</a></li><li><a href="booking.html">Book</a></li><li><a href="my-bookings.html">My Bookings</a></li><li><a href="revenue.html">Admin</a></li><li><a href="concurrent-test.html">Concurrency</a></li></ul></nav>
+
+    <div class="container page-content">
+        <h1 class="section-title">Concurrency Simulation</h1>
+        <p class="section-subtitle">Test thread-safe seat allocation with simultaneous booking requests</p>
+
+        <div id="concurrent-alerts"></div>
+
+        <!-- Config Panel -->
+        <div class="glass-card" style="margin-bottom:2rem">
+            <h2 style="margin-bottom:1.5rem;color:var(--accent);font-size:1.1rem">Simulation Configuration</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;align-items:end">
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="sim-flight">Select Flight</label>
+                    <select class="form-select" id="sim-flight"><option value="">Loading flights...</option></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label">Thread Count: <span id="thread-count-val">5</span></label>
+                    <input type="range" class="range-slider" id="sim-threads" min="1" max="20" value="5">
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label">Delay Between Threads: <span id="delay-val">50</span>ms</label>
+                    <input type="range" class="range-slider" id="sim-delay" min="0" max="500" value="50" step="10">
+                </div>
+                <div>
+                    <button class="btn btn-primary btn-lg" id="start-sim-btn" style="width:100%">🚀 Start Simulation</button>
+                </div>
+            </div>
+            <!-- Passenger for simulation -->
+            <div style="margin-top:1.5rem;border-top:1px solid var(--glass-border);padding-top:1.5rem">
+                <h3 style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem">Test Passenger (auto-registered for simulation)</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+                    <div class="form-group" style="margin-bottom:0">
+                        <label class="form-label" for="sim-name">Name</label>
+                        <input type="text" class="form-input" id="sim-name" value="Test Passenger">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0">
+                        <label class="form-label" for="sim-email">Email</label>
+                        <input type="email" class="form-input" id="sim-email" value="test@skygold.com">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0">
+                        <label class="form-label" for="sim-phone">Phone</label>
+                        <input type="tel" class="form-input" id="sim-phone" value="9876543210">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Log Panel -->
+        <div class="glass-card" style="margin-bottom:2rem">
+            <h2 style="margin-bottom:1rem;color:var(--accent);font-size:1.1rem">Live Log</h2>
+            <div class="terminal" id="sim-log">Waiting to start simulation...\n</div>
+        </div>
+
+        <!-- Results Summary -->
+        <div class="stats-grid hidden" id="sim-results">
+            <div class="stat-card"><div class="stat-value" id="sim-success" style="color:var(--success)">0</div><div class="stat-label">✅ Successful</div></div>
+            <div class="stat-card"><div class="stat-value" id="sim-failed" style="color:var(--danger)">0</div><div class="stat-label">❌ Failed (Full)</div></div>
+            <div class="stat-card"><div class="stat-value" id="sim-seats">—</div><div class="stat-label">🪑 Final Seats Left</div></div>
+            <div class="stat-card"><div class="stat-value" id="sim-time">—</div><div class="stat-label">⏱ Total Time (ms)</div></div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container"><div class="footer-content"><div class="footer-brand">✈ SkyGold Airlines</div><div class="footer-copy">&copy; 2026 SkyGold Airlines</div></div></div></footer>
+    <script src="../js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const flightSelect = document.getElementById('sim-flight');
+            const threadsSlider = document.getElementById('sim-threads');
+            const delaySlider = document.getElementById('sim-delay');
+            const startBtn = document.getElementById('start-sim-btn');
+            const logPanel = document.getElementById('sim-log');
+            const resultsGrid = document.getElementById('sim-results');
+
+            threadsSlider.addEventListener('input', () => {
+                document.getElementById('thread-count-val').textContent = threadsSlider.value;
+            });
+            delaySlider.addEventListener('input', () => {
+                document.getElementById('delay-val').textContent = delaySlider.value;
+            });
+
+            // Load flights
+            try {
+                const flights = await fetchFlights();
+                flightSelect.innerHTML = '<option value="">Select a flight</option>';
+                flights.forEach(f => {
+                    const opt = document.createElement('option');
+                    opt.value = f.flightId;
+                    opt.textContent = `${f.flightNumber} — ${f.source} → ${f.destination} (${f.availableSeats} seats)`;
+                    flightSelect.appendChild(opt);
+                });
+            } catch(e) {
+                appendLog('❌ Failed to load flights: ' + e.message, 'error');
+            }
+
+            startBtn.addEventListener('click', runSimulation);
+
+            async function runSimulation() {
+                const flightId = flightSelect.value;
+                const threadCount = parseInt(threadsSlider.value);
+                const delay = parseInt(delaySlider.value);
+
+                if (!flightId) { showAlert(document.getElementById('concurrent-alerts'), 'warning', 'Select a flight'); return; }
+
+                startBtn.disabled = true;
+                startBtn.innerHTML = '<span class="spinner"></span> Running...';
+                logPanel.innerHTML = '';
+                resultsGrid.classList.add('hidden');
+
+                appendLog('═══════════════════════════════════════', 'info');
+                appendLog('  CONCURRENT BOOKING SIMULATION START', 'info');
+                appendLog(`  Flight: ${flightId} | Threads: ${threadCount} | Delay: ${delay}ms`, 'info');
+                appendLog('═══════════════════════════════════════', 'info');
+
+                // Register test passenger
+                let passenger;
+                try {
+                    passenger = await registerPassenger({
+                        name: document.getElementById('sim-name').value,
+                        email: document.getElementById('sim-email').value,
+                        phone: document.getElementById('sim-phone').value
+                    });
+                    appendLog(`✅ Test passenger registered: ${passenger.passengerId}`, 'success');
+                } catch(e) {
+                    appendLog('❌ Failed to register passenger: ' + e.message, 'error');
+                    startBtn.disabled = false;
+                    startBtn.textContent = '🚀 Start Simulation';
+                    return;
+                }
+
+                const startTime = performance.now();
+                let successCount = 0;
+                let failCount = 0;
+
+                // Create promises with staggered delays
+                const promises = [];
+                for (let i = 0; i < threadCount; i++) {
+                    const threadNum = i + 1;
+                    const p = new Promise(resolve => {
+                        setTimeout(async () => {
+                            appendLog(`[Thread-${threadNum}] Attempting booking for flight ${flightId}`, 'info');
+                            try {
+                                const booking = await createBooking({
+                                    flightId: flightId,
+                                    passengerId: passenger.passengerId
+                                });
+                                appendLog(`[Thread-${threadNum}] ✅ Booking ${booking.bookingId} confirmed — Seat ${booking.seatNumber}`, 'success');
+                                resolve({ status: 'success', booking });
+                            } catch(e) {
+                                if (e.status === 409) {
+                                    appendLog(`[Thread-${threadNum}] ❌ Flight full — booking rejected`, 'error');
+                                } else {
+                                    appendLog(`[Thread-${threadNum}] ⚠ Error: ${e.message}`, 'warn');
+                                }
+                                resolve({ status: 'failed', error: e });
+                            }
+                        }, i * delay);
+                    });
+                    promises.push(p);
+                }
+
+                const results = await Promise.allSettled(promises);
+                const endTime = performance.now();
+                const totalTime = Math.round(endTime - startTime);
+
+                results.forEach(r => {
+                    const val = r.value || r.reason;
+                    if (val && val.status === 'success') successCount++;
+                    else failCount++;
+                });
+
+                appendLog('', 'info');
+                appendLog('═══════════════════════════════════════', 'info');
+                appendLog('  SIMULATION COMPLETE', 'info');
+                appendLog(`  ✅ Success: ${successCount} | ❌ Failed: ${failCount} | ⏱ ${totalTime}ms`, 'info');
+                appendLog('═══════════════════════════════════════', 'info');
+
+                // Update results grid
+                document.getElementById('sim-success').textContent = successCount;
+                document.getElementById('sim-failed').textContent = failCount;
+                document.getElementById('sim-time').textContent = totalTime;
+
+                // Fetch final seat count
+                try {
+                    const flight = await fetchFlightById(flightId);
+                    document.getElementById('sim-seats').textContent = flight.availableSeats;
+                } catch(e) {
+                    document.getElementById('sim-seats').textContent = '?';
+                }
+
+                resultsGrid.classList.remove('hidden');
+                startBtn.disabled = false;
+                startBtn.textContent = '🚀 Start Simulation';
+            }
+
+            function appendLog(msg, type) {
+                const span = document.createElement('span');
+                span.className = 'log-' + type;
+                span.textContent = msg + '\n';
+                logPanel.appendChild(span);
+                logPanel.scrollTop = logPanel.scrollHeight;
+            }
+        });
+    </script>
+    <script src="../js/flight-transition.js"></script>
+    <script src="../js/sky-background.js"></script>
+</body>
+</html>

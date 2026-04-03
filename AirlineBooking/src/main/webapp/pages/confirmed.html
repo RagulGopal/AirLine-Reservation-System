@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View all confirmed bookings across SkyGold Airlines. Export data as CSV.">
+    <title>Confirmed Bookings — SkyGold Airlines</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/table.css">
+    <link rel="stylesheet" href="../css/flight-transition.css">
+    <link rel="stylesheet" href="../css/sky-background.css">
+</head>
+<body>
+    <nav class="navbar"><a href="index.html" class="nav-brand"><div class="nav-brand-icon">✈</div><div class="nav-brand-name">Sky<span>Gold</span></div></a><button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button><ul class="nav-links" id="nav-links"><li><a href="index.html">Home</a></li><li><a href="flights.html">Flights</a></li><li><a href="booking.html">Book</a></li><li><a href="my-bookings.html">My Bookings</a></li><li><a href="revenue.html">Admin</a></li><li><a href="concurrent-test.html">Concurrency</a></li></ul></nav>
+
+    <div class="container page-content">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem">
+            <div>
+                <h1 class="section-title">Confirmed Bookings</h1>
+                <p class="section-subtitle" style="margin-bottom:0">All active confirmed reservations</p>
+            </div>
+            <button class="btn btn-outline" id="export-csv-btn">📥 Export CSV</button>
+        </div>
+
+        <div id="confirmed-alerts"></div>
+
+        <div class="table-wrapper">
+            <table class="data-table" id="confirmed-table">
+                <thead><tr>
+                    <th class="sortable" data-sort="bookingId">Booking ID</th>
+                    <th class="sortable" data-sort="flightId">Flight</th>
+                    <th>Passenger</th>
+                    <th>Seat</th>
+                    <th class="sortable" data-sort="bookingDate">Date</th>
+                    <th class="sortable" data-sort="totalPrice">Price</th>
+                </tr></thead>
+                <tbody id="confirmed-table-body"></tbody>
+            </table>
+        </div>
+
+        <div class="empty-state hidden" id="confirmed-empty">
+            <div class="empty-state-icon">✅</div>
+            <h3>No confirmed bookings</h3>
+            <p>There are currently no confirmed bookings in the system.</p>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container"><div class="footer-content"><div class="footer-brand">✈ SkyGold Airlines</div><div class="footer-copy">&copy; 2026 SkyGold Airlines</div></div></div></footer>
+    <script src="../js/api.js"></script>
+    <script>
+        let allBookings = [];
+        let sortCol = null;
+        let sortDir = 'asc';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadBookings();
+
+            // Sortable headers
+            document.querySelectorAll('.sortable').forEach(th => {
+                th.addEventListener('click', () => {
+                    const col = th.dataset.sort;
+                    if (sortCol === col) { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; }
+                    else { sortCol = col; sortDir = 'asc'; }
+                    document.querySelectorAll('.sortable').forEach(h => h.classList.remove('sort-asc','sort-desc'));
+                    th.classList.add(sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+                    renderTable();
+                });
+            });
+
+            // Export CSV
+            document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+        });
+
+        async function loadBookings() {
+            try {
+                allBookings = await fetchConfirmedBookings();
+                if (!allBookings || !allBookings.length) {
+                    document.getElementById('confirmed-empty').classList.remove('hidden');
+                    return;
+                }
+                renderTable();
+            } catch(e) {
+                showAlert(document.getElementById('confirmed-alerts'), 'danger', e.message);
+            }
+        }
+
+        function renderTable() {
+            let data = [...allBookings];
+            if (sortCol) {
+                data.sort((a, b) => {
+                    let va = a[sortCol], vb = b[sortCol];
+                    if (sortCol === 'totalPrice') { va = Number(va); vb = Number(vb); }
+                    if (va < vb) return sortDir === 'asc' ? -1 : 1;
+                    if (va > vb) return sortDir === 'asc' ? 1 : -1;
+                    return 0;
+                });
+            }
+            const tbody = document.getElementById('confirmed-table-body');
+            tbody.innerHTML = '';
+            data.forEach(b => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td style="color:var(--accent);font-weight:600">${b.bookingId}</td><td>${b.flightId}</td><td>${b.passengerId}</td><td>${b.seatNumber||'—'}</td><td>${formatDateTime(b.bookingDate)}</td><td class="price-cell">${formatCurrency(b.totalPrice)}</td>`;
+                tbody.appendChild(row);
+            });
+        }
+
+        function exportCSV() {
+            if (!allBookings.length) return;
+            let csv = 'Booking ID,Flight ID,Passenger ID,Seat,Date,Price\n';
+            allBookings.forEach(b => {
+                csv += `${b.bookingId},${b.flightId},${b.passengerId},${b.seatNumber||''},${b.bookingDate||''},${b.totalPrice}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'confirmed_bookings.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+    <script src="../js/flight-transition.js"></script>
+    <script src="../js/sky-background.js"></script>
+</body>
+</html>

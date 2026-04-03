@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkyGold Airlines Admin Dashboard — Revenue analytics, booking stats, and route performance.">
+    <title>Admin Dashboard — SkyGold Airlines</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/table.css">
+    <link rel="stylesheet" href="../css/flight-transition.css">
+    <link rel="stylesheet" href="../css/sky-background.css">
+</head>
+<body>
+    <nav class="navbar"><a href="index.html" class="nav-brand"><div class="nav-brand-icon">✈</div><div class="nav-brand-name">Sky<span>Gold</span></div></a><button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button><ul class="nav-links" id="nav-links"><li><a href="index.html">Home</a></li><li><a href="flights.html">Flights</a></li><li><a href="booking.html">Book</a></li><li><a href="my-bookings.html">My Bookings</a></li><li><a href="revenue.html">Admin</a></li><li><a href="concurrent-test.html">Concurrency</a></li></ul></nav>
+
+    <!-- PIN Overlay -->
+    <div class="pin-overlay" id="pin-overlay">
+        <div class="pin-form">
+            <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+            <h2>Admin Access</h2>
+            <p style="color:var(--text-muted);margin-bottom:1.5rem">Enter 4-digit PIN to access the dashboard</p>
+            <div class="pin-inputs">
+                <input type="password" class="pin-input" maxlength="1" inputmode="numeric">
+                <input type="password" class="pin-input" maxlength="1" inputmode="numeric">
+                <input type="password" class="pin-input" maxlength="1" inputmode="numeric">
+                <input type="password" class="pin-input" maxlength="1" inputmode="numeric">
+            </div>
+            <div class="hidden" id="pin-error" style="color:var(--danger);font-size:0.85rem;margin-top:0.5rem"></div>
+        </div>
+    </div>
+
+    <!-- Dashboard (hidden until PIN) -->
+    <div class="container page-content hidden" id="revenue-dashboard">
+        <h1 class="section-title">Revenue Dashboard</h1>
+        <p class="section-subtitle">Real-time analytics • Auto-refreshes every 30 seconds</p>
+
+        <div id="revenue-alerts"></div>
+
+        <!-- KPI Cards -->
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-value" id="kpi-revenue">—</div><div class="stat-label">Total Revenue</div></div>
+            <div class="stat-card"><div class="stat-value" id="kpi-confirmed">—</div><div class="stat-label">Confirmed Bookings</div></div>
+            <div class="stat-card"><div class="stat-value" id="kpi-cancelled">—</div><div class="stat-label">Cancelled</div></div>
+            <div class="stat-card"><div class="stat-value" id="kpi-avg">—</div><div class="stat-label">Avg Ticket Price</div></div>
+        </div>
+
+        <!-- Charts Row -->
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin:2rem 0">
+            <div class="chart-container">
+                <h3 style="margin-bottom:1rem;color:var(--accent)">Revenue by Route</h3>
+                <canvas id="bar-chart" style="width:100%;height:350px"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3 style="margin-bottom:1rem;color:var(--accent)">Booking Status</h3>
+                <canvas id="pie-chart" style="width:100%;height:300px"></canvas>
+            </div>
+        </div>
+
+        <!-- Confirmed Bookings Table -->
+        <h2 style="margin-bottom:1rem;color:var(--text)">All Confirmed Bookings</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr>
+                    <th>Booking ID</th><th>Flight</th><th>Passenger</th><th>Seat</th><th>Date</th><th>Price</th>
+                </tr></thead>
+                <tbody id="confirmed-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container"><div class="footer-content"><div class="footer-brand">✈ SkyGold Airlines</div><div class="footer-copy">&copy; 2026 SkyGold Airlines</div></div></div></footer>
+    <script src="../js/api.js"></script>
+    <script src="../js/revenue.js"></script>
+    <script src="../js/flight-transition.js"></script>
+    <script src="../js/sky-background.js"></script>
+</body>
+</html>

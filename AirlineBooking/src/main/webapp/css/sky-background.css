@@ -1,0 +1,530 @@
+/* ============================================================
+   SKY BACKGROUND — Animated flying plane + day/night sky
+   Light theme = morning sky with clouds & sun
+   Dark theme  = night sky with stars & moon
+   ============================================================ */
+
+/* ---- Sky Canvas (fixed behind everything) ---- */
+.sky-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    transition: background 0.8s ease;
+}
+
+/* ============ DARK THEME SKY (night) ============ */
+.sky-bg {
+    background: linear-gradient(
+        180deg,
+        #020617 0%,
+        #0A1628 30%,
+        #0F1D32 60%,
+        #132240 100%
+    );
+}
+
+/* ============ LIGHT THEME SKY (morning) ============ */
+[data-theme="light"] .sky-bg {
+    background: linear-gradient(
+        180deg,
+        #1a8fcb 0%,
+        #56b4e8 25%,
+        #87ceeb 50%,
+        #b0e0f0 75%,
+        #ddeef8 100%
+    );
+}
+
+/* ---- Stars (dark theme only) ---- */
+.sky-star {
+    position: absolute;
+    border-radius: 50%;
+    background: #ffffff;
+    animation: starTwinkle 3s ease-in-out infinite alternate;
+    transition: opacity 0.8s ease;
+}
+
+[data-theme="light"] .sky-star {
+    opacity: 0 !important;
+}
+
+@keyframes starTwinkle {
+    0% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+    100% { opacity: 0.4; transform: scale(0.9); }
+}
+
+/* ---- Shooting Star (dark only) ---- */
+.sky-shooting-star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.6);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.sky-shooting-star.animate {
+    animation: shootingStar 1.5s ease-in forwards;
+}
+
+[data-theme="light"] .sky-shooting-star {
+    opacity: 0 !important;
+    animation: none !important;
+}
+
+@keyframes shootingStar {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(-35deg);
+    }
+    10% {
+        opacity: 1;
+    }
+    70% {
+        opacity: 0.8;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(350px, 200px) rotate(-35deg);
+    }
+}
+
+/* ---- Moon (dark theme) ---- */
+.sky-moon {
+    position: absolute;
+    top: 8%;
+    right: 12%;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fdf4c1, #f5e6a3, #e8d48b);
+    box-shadow:
+        0 0 20px rgba(253, 244, 193, 0.4),
+        0 0 60px rgba(253, 244, 193, 0.15),
+        inset -8px -4px 0 rgba(0, 0, 0, 0.05);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    animation: moonGlow 6s ease-in-out infinite alternate;
+}
+
+/* Moon craters */
+.sky-moon::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 14px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.06);
+    box-shadow:
+        18px 6px 0 6px rgba(0, 0, 0, 0.04),
+        6px 22px 0 4px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="light"] .sky-moon {
+    opacity: 0;
+    transform: scale(0.5) translateY(-30px);
+}
+
+@keyframes moonGlow {
+    0% { box-shadow: 0 0 20px rgba(253, 244, 193, 0.4), 0 0 60px rgba(253, 244, 193, 0.15); }
+    100% { box-shadow: 0 0 30px rgba(253, 244, 193, 0.6), 0 0 80px rgba(253, 244, 193, 0.25); }
+}
+
+/* ---- Sun (light theme) ---- */
+.sky-sun {
+    position: absolute;
+    top: 6%;
+    right: 15%;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #fff7d4, #ffd54f, #ffb300);
+    box-shadow:
+        0 0 40px rgba(255, 183, 0, 0.5),
+        0 0 80px rgba(255, 213, 79, 0.3),
+        0 0 120px rgba(255, 213, 79, 0.15);
+    opacity: 0;
+    transform: scale(0.5) translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    animation: sunPulse 5s ease-in-out infinite alternate;
+}
+
+/* Sun rays */
+.sky-sun::after {
+    content: '';
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    right: -15px;
+    bottom: -15px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 213, 79, 0.2), transparent 70%);
+    animation: sunRays 3s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .sky-sun {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+@keyframes sunPulse {
+    0% { box-shadow: 0 0 40px rgba(255, 183, 0, 0.5), 0 0 80px rgba(255, 213, 79, 0.3); }
+    100% { box-shadow: 0 0 60px rgba(255, 183, 0, 0.7), 0 0 120px rgba(255, 213, 79, 0.4); }
+}
+
+@keyframes sunRays {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.4); opacity: 0.3; }
+}
+
+/* ---- Clouds (light theme only) ---- */
+.sky-cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    filter: blur(1px);
+}
+
+.sky-cloud::before,
+.sky-cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+}
+
+.sky-cloud::before {
+    width: 60%;
+    height: 130%;
+    top: -50%;
+    left: 15%;
+}
+
+.sky-cloud::after {
+    width: 45%;
+    height: 110%;
+    top: -35%;
+    left: 50%;
+}
+
+[data-theme="light"] .sky-cloud {
+    opacity: 0.85;
+}
+
+.sky-cloud.cloud-1 {
+    width: 140px;
+    height: 40px;
+    top: 15%;
+    animation: cloudDrift 45s linear infinite;
+}
+
+.sky-cloud.cloud-2 {
+    width: 100px;
+    height: 30px;
+    top: 28%;
+    animation: cloudDrift 55s linear infinite;
+    animation-delay: -20s;
+}
+
+.sky-cloud.cloud-3 {
+    width: 180px;
+    height: 45px;
+    top: 38%;
+    animation: cloudDrift 50s linear infinite;
+    animation-delay: -35s;
+}
+
+.sky-cloud.cloud-4 {
+    width: 120px;
+    height: 35px;
+    top: 22%;
+    animation: cloudDrift 60s linear infinite;
+    animation-delay: -10s;
+}
+
+.sky-cloud.cloud-5 {
+    width: 90px;
+    height: 28px;
+    top: 45%;
+    animation: cloudDrift 40s linear infinite;
+    animation-delay: -25s;
+}
+
+@keyframes cloudDrift {
+    0% { left: -200px; }
+    100% { left: calc(100% + 200px); }
+}
+
+/* ---- Flying Airplane (both themes) ---- */
+.sky-plane {
+    position: absolute;
+    z-index: 2;
+    width: 70px;
+    height: 70px;
+    color: var(--accent, #C9A84C);
+    filter:
+        drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3))
+        drop-shadow(0 0 20px rgba(201, 168, 76, 0.3));
+    animation: skyPlaneFly 25s linear infinite;
+    transition: color 0.8s ease, filter 0.8s ease;
+}
+
+[data-theme="light"] .sky-plane {
+    color: #ffffff;
+    filter:
+        drop-shadow(0 3px 12px rgba(0, 0, 0, 0.25))
+        drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+}
+
+@keyframes skyPlaneFly {
+    0% {
+        left: -100px;
+        top: 32%;
+        transform: rotate(-3deg) scale(0.8);
+    }
+    10% {
+        top: 28%;
+        transform: rotate(-5deg) scale(0.9);
+    }
+    25% {
+        top: 22%;
+        transform: rotate(-2deg) scale(1);
+    }
+    40% {
+        top: 26%;
+        transform: rotate(-6deg) scale(1);
+    }
+    55% {
+        top: 20%;
+        transform: rotate(-3deg) scale(1.05);
+    }
+    70% {
+        top: 24%;
+        transform: rotate(-5deg) scale(1);
+    }
+    85% {
+        top: 18%;
+        transform: rotate(-4deg) scale(0.95);
+    }
+    100% {
+        left: calc(100% + 100px);
+        top: 22%;
+        transform: rotate(-3deg) scale(0.85);
+    }
+}
+
+/* ---- Plane Contrail ---- */
+.sky-contrail {
+    position: absolute;
+    z-index: 1;
+    height: 2px;
+    border-radius: 99px;
+    opacity: 0.3;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6));
+    animation: contrailFade 25s linear infinite;
+    transition: background 0.8s ease;
+}
+
+[data-theme="light"] .sky-contrail {
+    opacity: 0.5;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9));
+}
+
+@keyframes contrailFade {
+    0% {
+        left: -100px;
+        top: 34%;
+        width: 0;
+    }
+    5% {
+        width: 80px;
+    }
+    50% {
+        width: 200px;
+        top: 24%;
+    }
+    100% {
+        left: calc(100% + 100px);
+        top: 24%;
+        width: 0;
+    }
+}
+
+/* ---- Second Plane (distant, smaller) ---- */
+.sky-plane-distant {
+    position: absolute;
+    z-index: 1;
+    width: 30px;
+    height: 30px;
+    opacity: 0.25;
+    color: var(--text-muted, #8A9BBF);
+    animation: skyPlaneDistant 40s linear infinite;
+    animation-delay: -15s;
+    transition: color 0.8s ease;
+}
+
+[data-theme="light"] .sky-plane-distant {
+    color: #94a3b8;
+    opacity: 0.3;
+}
+
+@keyframes skyPlaneDistant {
+    0% {
+        left: calc(100% + 50px);
+        top: 12%;
+        transform: rotate(-3deg) scaleX(-1);
+    }
+    100% {
+        left: -80px;
+        top: 18%;
+        transform: rotate(-5deg) scaleX(-1);
+    }
+}
+
+/* ---- Theme Toggle Button ---- */
+.theme-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface, #1E2D45);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 99px;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    margin-left: 0.5rem;
+}
+
+.theme-toggle-btn:hover {
+    border-color: var(--accent);
+    background: var(--surface-hover, #253654);
+    transform: rotate(15deg) scale(1.05);
+    box-shadow: 0 0 16px var(--accent-glow, rgba(201, 168, 76, 0.35));
+}
+
+.theme-toggle-btn .toggle-icon {
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+    line-height: 1;
+}
+
+/* Sun icon for dark mode (click to switch to light) */
+.theme-toggle-btn .icon-sun {
+    display: block;
+}
+
+.theme-toggle-btn .icon-moon {
+    display: none;
+}
+
+/* Moon icon for light mode (click to switch to dark) */
+[data-theme="light"] .theme-toggle-btn .icon-sun {
+    display: none;
+}
+
+[data-theme="light"] .theme-toggle-btn .icon-moon {
+    display: block;
+}
+
+[data-theme="light"] .theme-toggle-btn {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .theme-toggle-btn:hover {
+    background: rgba(255, 255, 255, 1);
+    border-color: #ffd54f;
+    box-shadow: 0 0 16px rgba(255, 213, 79, 0.4);
+}
+
+/* ---- Horizon Glow ---- */
+.sky-horizon {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30%;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(201, 168, 76, 0.03) 100%
+    );
+    transition: background 0.8s ease;
+}
+
+[data-theme="light"] .sky-horizon {
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.3) 100%
+    );
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .sky-plane {
+        width: 45px;
+        height: 45px;
+    }
+
+    .sky-plane-distant {
+        width: 20px;
+        height: 20px;
+    }
+
+    .sky-moon {
+        width: 40px;
+        height: 40px;
+        top: 5%;
+        right: 8%;
+    }
+
+    .sky-sun {
+        width: 50px;
+        height: 50px;
+        top: 4%;
+        right: 8%;
+    }
+
+    .sky-cloud.cloud-1 { width: 90px; height: 25px; }
+    .sky-cloud.cloud-2 { width: 70px; height: 20px; }
+    .sky-cloud.cloud-3 { width: 110px; height: 30px; }
+    .sky-cloud.cloud-4 { display: none; }
+    .sky-cloud.cloud-5 { display: none; }
+
+    .theme-toggle-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+    }
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+    .sky-star,
+    .sky-plane,
+    .sky-plane-distant,
+    .sky-contrail,
+    .sky-cloud,
+    .sky-moon,
+    .sky-sun,
+    .sky-shooting-star {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

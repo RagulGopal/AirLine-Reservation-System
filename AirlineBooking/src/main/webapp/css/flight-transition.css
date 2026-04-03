@@ -1,0 +1,316 @@
+/* ============================================================
+   FLIGHT TRANSITION ANIMATION OVERLAY
+   Shows a stunning animated airplane flyover on page load,
+   button clicks, and navigation events.
+   ============================================================ */
+
+/* ---- Overlay Container ---- */
+.flight-transition-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Background curtain for page-load transitions */
+.flight-transition-overlay.is-page-load {
+    background: var(--primary, #0A1628);
+    pointer-events: all;
+    animation: ftOverlayFadeOut 0.6s ease 1.4s forwards;
+}
+
+/* Click-triggered mini animations — no background block */
+.flight-transition-overlay.is-click {
+    background: transparent;
+    pointer-events: none;
+}
+
+@keyframes ftOverlayFadeOut {
+    to {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+/* ---- Animated Plane (SVG) ---- */
+.ft-plane {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    color: var(--accent, #C9A84C);
+    filter: drop-shadow(0 0 24px rgba(201, 168, 76, 0.6))
+            drop-shadow(0 0 48px rgba(201, 168, 76, 0.25));
+    z-index: 3;
+}
+
+/* Page load: plane flies across the full screen left → right */
+.flight-transition-overlay.is-page-load .ft-plane {
+    animation: ftPlaneFlyAcross 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+/* Click: smaller plane bursts from click point and flies away */
+.flight-transition-overlay.is-click .ft-plane {
+    width: 50px;
+    height: 50px;
+    animation: ftPlaneClickBurst 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes ftPlaneFlyAcross {
+    0% {
+        left: -120px;
+        top: 55%;
+        transform: rotate(-8deg) scale(0.7);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    40% {
+        top: 40%;
+        transform: rotate(-4deg) scale(1);
+    }
+    70% {
+        top: 48%;
+        transform: rotate(-6deg) scale(1.05);
+    }
+    100% {
+        left: calc(100% + 120px);
+        top: 35%;
+        transform: rotate(-10deg) scale(0.8);
+        opacity: 0;
+    }
+}
+
+@keyframes ftPlaneClickBurst {
+    0% {
+        transform: translate(0, 0) rotate(0deg) scale(0.3);
+        opacity: 0;
+    }
+    15% {
+        transform: translate(20px, -15px) rotate(-12deg) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(calc(100vw), -200px) rotate(-18deg) scale(0.4);
+        opacity: 0;
+    }
+}
+
+/* ---- Contrail / Trail Effect ---- */
+.ft-trail {
+    position: absolute;
+    z-index: 2;
+    height: 3px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.5), rgba(201, 168, 76, 0.15));
+    filter: blur(1px);
+}
+
+.flight-transition-overlay.is-page-load .ft-trail {
+    animation: ftTrailStretch 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    top: 48%;
+}
+
+.flight-transition-overlay.is-click .ft-trail {
+    height: 2px;
+    animation: ftTrailClickStretch 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes ftTrailStretch {
+    0% {
+        left: -50px;
+        width: 0;
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.6;
+    }
+    50% {
+        width: 60%;
+        opacity: 0.6;
+    }
+    100% {
+        left: 100%;
+        width: 0;
+        opacity: 0;
+    }
+}
+
+@keyframes ftTrailClickStretch {
+    0% {
+        width: 0;
+        opacity: 0;
+    }
+    20% {
+        opacity: 0.5;
+    }
+    50% {
+        width: 40%;
+        opacity: 0.4;
+    }
+    100% {
+        width: 0;
+        opacity: 0;
+    }
+}
+
+/* ---- Sparkle Particles (page load only) ---- */
+.ft-particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent, #C9A84C);
+    z-index: 2;
+    opacity: 0;
+}
+
+.flight-transition-overlay.is-page-load .ft-particle {
+    animation: ftParticleFloat 1.4s ease forwards;
+}
+
+@keyframes ftParticleFloat {
+    0% {
+        opacity: 0;
+        transform: scale(0);
+    }
+    30% {
+        opacity: 0.8;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-60px) scale(0);
+    }
+}
+
+/* Stagger for each particle */
+.ft-particle:nth-child(3) { animation-delay: 0.15s; }
+.ft-particle:nth-child(4) { animation-delay: 0.30s; }
+.ft-particle:nth-child(5) { animation-delay: 0.45s; }
+.ft-particle:nth-child(6) { animation-delay: 0.55s; }
+.ft-particle:nth-child(7) { animation-delay: 0.65s; }
+.ft-particle:nth-child(8) { animation-delay: 0.75s; }
+.ft-particle:nth-child(9) { animation-delay: 0.85s; }
+.ft-particle:nth-child(10) { animation-delay: 0.95s; }
+
+/* ---- Loading Text ---- */
+.ft-text {
+    position: absolute;
+    bottom: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-primary, 'Inter', sans-serif);
+    font-size: 1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent, #C9A84C);
+    z-index: 4;
+    opacity: 0;
+    white-space: nowrap;
+}
+
+.flight-transition-overlay.is-page-load .ft-text {
+    animation: ftTextPulse 1.4s ease forwards;
+}
+
+@keyframes ftTextPulse {
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(10px);
+    }
+    20% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-10px);
+    }
+}
+
+/* ---- Ripple For Click Transitions ---- */
+.ft-ripple {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(201, 168, 76, 0.4);
+    z-index: 1;
+    pointer-events: none;
+    animation: ftRippleExpand 0.8s ease forwards;
+}
+
+@keyframes ftRippleExpand {
+    0% {
+        width: 0;
+        height: 0;
+        opacity: 0.8;
+    }
+    100% {
+        width: 400px;
+        height: 400px;
+        margin-left: -200px;
+        margin-top: -200px;
+        opacity: 0;
+    }
+}
+
+/* ---- Remove overlay once done ---- */
+.flight-transition-overlay.is-done {
+    display: none;
+}
+
+/* ---- Subtle page content entrance after load animation ---- */
+@keyframes ftPageReveal {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body.ft-animate-in > *:not(.flight-transition-overlay):not(script):not(link):not(style) {
+    animation: ftPageReveal 0.5s ease 1.5s both;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .ft-plane {
+        width: 60px;
+        height: 60px;
+    }
+
+    .flight-transition-overlay.is-click .ft-plane {
+        width: 36px;
+        height: 36px;
+    }
+
+    .ft-text {
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+    }
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+    .flight-transition-overlay,
+    .ft-plane,
+    .ft-trail,
+    .ft-particle,
+    .ft-text,
+    .ft-ripple {
+        animation-duration: 0.01ms !important;
+    }
+}

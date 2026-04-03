@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Book your flight with SkyGold Airlines. Complete the 3-step wizard to secure your seat.">
+    <title>Book a Flight — SkyGold Airlines</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/flight-transition.css">
+    <link rel="stylesheet" href="../css/sky-background.css">
+</head>
+<body>
+    <nav class="navbar"><a href="index.html" class="nav-brand"><div class="nav-brand-icon">✈</div><div class="nav-brand-name">Sky<span>Gold</span></div></a><button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button><ul class="nav-links" id="nav-links"><li><a href="index.html">Home</a></li><li><a href="flights.html">Flights</a></li><li><a href="booking.html">Book</a></li><li><a href="my-bookings.html">My Bookings</a></li><li><a href="revenue.html">Admin</a></li><li><a href="concurrent-test.html">Concurrency</a></li></ul></nav>
+
+    <div class="container page-content">
+        <h1 class="section-title">Book Your Flight</h1>
+        <div id="booking-alerts"></div>
+
+        <!-- Flight Info Card -->
+        <div class="glass-card" id="flight-info-card" style="margin-bottom:2rem">
+            <div class="loading"><span class="spinner spinner-accent"></span>&nbsp; Loading flight info...</div>
+        </div>
+
+        <!-- Step Progress -->
+        <div class="step-progress">
+            <div class="step active"><div class="step-circle">1</div><div class="step-label">Passenger</div></div>
+            <div class="step-line"></div>
+            <div class="step"><div class="step-circle">2</div><div class="step-label">Seat</div></div>
+            <div class="step-line"></div>
+            <div class="step"><div class="step-circle">3</div><div class="step-label">Confirm</div></div>
+        </div>
+
+        <!-- Step 1: Passenger Form -->
+        <div class="glass-card" id="step-1">
+            <h2 style="margin-bottom:1.5rem;color:var(--accent)">Passenger Information</h2>
+            <form id="passenger-form">
+                <div class="form-group">
+                    <label class="form-label" for="passenger-name">Full Name *</label>
+                    <input type="text" class="form-input" id="passenger-name" placeholder="Enter your full name" required minlength="2">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="passenger-email">Email Address *</label>
+                    <input type="email" class="form-input" id="passenger-email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="passenger-phone">Phone Number *</label>
+                    <input type="tel" class="form-input" id="passenger-phone" placeholder="10-digit number" required pattern="\d{10}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="passenger-id-input">Passenger ID (optional)</label>
+                    <input type="text" class="form-input" id="passenger-id-input" placeholder="Leave blank to auto-generate">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Continue to Seat Selection →</button>
+            </form>
+        </div>
+
+        <!-- Step 2: Seat Map -->
+        <div class="glass-card hidden" id="step-2">
+            <h2 style="margin-bottom:1.5rem;color:var(--accent)">Select Your Seat</h2>
+            <div id="seat-map-container"></div>
+        </div>
+
+        <!-- Step 3: Confirm -->
+        <div class="glass-card hidden" id="step-3">
+            <h2 style="margin-bottom:1.5rem;color:var(--accent)">Review & Confirm</h2>
+            <div id="confirm-section"></div>
+            <button class="btn btn-success btn-lg" id="confirm-booking-btn" style="width:100%;margin-top:1.5rem">✅ Confirm Booking</button>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container"><div class="footer-content"><div class="footer-brand">✈ SkyGold Airlines</div><div class="footer-copy">&copy; 2026 SkyGold Airlines</div></div></div></footer>
+    <script src="../js/api.js"></script>
+    <script src="../js/booking.js"></script>
+    <script src="../js/flight-transition.js"></script>
+    <script src="../js/sky-background.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cancel your SkyGold Airlines booking. Enter your booking ID to find and cancel your reservation.">
+    <title>Cancel Booking — SkyGold Airlines</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/forms.css">
+    <link rel="stylesheet" href="../css/flight-transition.css">
+    <link rel="stylesheet" href="../css/sky-background.css">
+</head>
+<body>
+    <nav class="navbar"><a href="index.html" class="nav-brand"><div class="nav-brand-icon">✈</div><div class="nav-brand-name">Sky<span>Gold</span></div></a><button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button><ul class="nav-links" id="nav-links"><li><a href="index.html">Home</a></li><li><a href="flights.html">Flights</a></li><li><a href="booking.html">Book</a></li><li><a href="my-bookings.html">My Bookings</a></li><li><a href="revenue.html">Admin</a></li><li><a href="concurrent-test.html">Concurrency</a></li></ul></nav>
+
+    <div class="container page-content">
+        <h1 class="section-title">Cancel Booking</h1>
+        <p class="section-subtitle">Enter your Booking ID to find and cancel your reservation</p>
+
+        <div id="cancel-alerts"></div>
+
+        <!-- Search Section -->
+        <div class="glass-card" style="margin-bottom:2rem">
+            <h2 style="margin-bottom:1rem;color:var(--accent);font-size:1.1rem">Find Your Booking</h2>
+            <div class="search-bar">
+                <input type="text" class="form-input" id="cancel-booking-id" placeholder="Enter Booking ID (e.g. BK1234567890)">
+                <button class="btn btn-primary" id="cancel-search-btn">Find Booking</button>
+            </div>
+        </div>
+
+        <!-- Booking Details Card -->
+        <div class="glass-card hidden" id="cancel-booking-card" style="margin-bottom:1.5rem"></div>
+
+        <!-- Confirm Section -->
+        <div class="hidden" id="cancel-confirm-section" style="margin-bottom:2rem"></div>
+    </div>
+
+    <footer class="footer"><div class="container"><div class="footer-content"><div class="footer-brand">✈ SkyGold Airlines</div><div class="footer-copy">&copy; 2026 SkyGold Airlines</div></div></div></footer>
+    <script src="../js/api.js"></script>
+    <script src="../js/cancel.js"></script>
+    <script src="../js/flight-transition.js"></script>
+    <script src="../js/sky-background.js"></script>
+</body>
+</html>
